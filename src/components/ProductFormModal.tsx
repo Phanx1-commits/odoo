@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   Loader2,
   Image as ImageIcon,
@@ -7,8 +8,19 @@ import PressableButton from "./PressableButton";
 import { usePos } from "../pages/posContext";
 
 export default function ProductFormModal() {
-  const { form, formOpen, handleImageFile, handleSaveProduct, savingProduct, setForm, setFormOpen } = usePos();
+  const { addCategory, categoryList, form, formOpen, handleImageFile, handleSaveProduct, removeCategory, savingProduct, setForm, setFormOpen } = usePos();
+  const [addingNew, setAddingNew] = useState(false);
+  const [newCategory, setNewCategory] = useState("");
   if (!formOpen) return null;
+
+  function handleAddCategory() {
+    const name = newCategory.trim();
+    if (!name) return;
+    addCategory(name);
+    setForm((f) => ({ ...f, category: name }));
+    setNewCategory("");
+    setAddingNew(false);
+  }
   return (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-navy-950/45 p-4 backdrop-blur-xs print:hidden"
@@ -104,13 +116,67 @@ export default function ProductFormModal() {
                   <label className="mb-1 block text-xs font-bold text-navy-900">
                     หมวดหมู่
                   </label>
-                  <input
-                    type="text"
-                    value={form.category}
-                    onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))}
-                    placeholder="ทั่วไป"
-                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-brand-500"
-                  />
+                  <select
+                    value={addingNew ? "__new__" : form.category}
+                    onChange={(e) => {
+                      const v = e.target.value;
+                      if (v === "__new__") {
+                        setAddingNew(true);
+                      } else {
+                        setAddingNew(false);
+                        setForm((f) => ({ ...f, category: v }));
+                      }
+                    }}
+                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-brand-500"
+                  >
+                    {!form.category && !addingNew && (
+                      <option value="">— เลือกหมวดหมู่ —</option>
+                    )}
+                    {categoryList.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                    <option value="__new__">+ เพิ่มหมวดหมู่ใหม่</option>
+                  </select>
+                  {addingNew && (
+                    <div className="mt-1.5 flex gap-1.5">
+                      <input
+                        type="text"
+                        value={newCategory}
+                        onChange={(e) => setNewCategory(e.target.value)}
+                        placeholder="ชื่อหมวดหมู่ใหม่"
+                        className="min-w-0 flex-1 rounded-xl border border-slate-200 px-3 py-1.5 text-xs outline-none focus:border-brand-500"
+                      />
+                      <button
+                        type="button"
+                        onClick={handleAddCategory}
+                        className="rounded-xl bg-brand-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-brand-700"
+                      >
+                        เพิ่ม
+                      </button>
+                    </div>
+                  )}
+                  {categoryList.length > 0 && (
+                    <div className="mt-2 flex flex-wrap gap-1">
+                      {categoryList.map((c) => (
+                        <span
+                          key={c}
+                          className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2 py-0.5 text-[11px] font-medium text-slate-600"
+                        >
+                          {c}
+                          <button
+                            type="button"
+                            onClick={() => removeCategory(c)}
+                            aria-label={`ลบหมวดหมู่ ${c}`}
+                            className="text-slate-400 hover:text-red-500"
+                          >
+                            <X size={11} />
+                          </button>
+                        </span>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-3">

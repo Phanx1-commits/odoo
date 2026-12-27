@@ -174,6 +174,9 @@ export function usePosState(site: RentedWebsite, demo: boolean) {
   const [checkingOut, setCheckingOut] = useState(false);
 
   // Inventory state
+  const [categoryList, setCategoryList] = useState<string[]>(
+    demo ? ["ขนมปังปิ้ง", "เครื่องดื่ม"] : [],
+  );
   const [invSearch, setInvSearch] = useState("");
   const [formOpen, setFormOpen] = useState(false);
   const [form, setForm] = useState<ProductFormState>(EMPTY_FORM);
@@ -221,6 +224,13 @@ export function usePosState(site: RentedWebsite, demo: boolean) {
           cost: Number(p.cost),
         })) as PosProduct[],
       );
+      setCategoryList((prev) => {
+        const merged = new Set(prev);
+        prodRes.data.forEach((p) => {
+          if (p.category) merged.add(String(p.category));
+        });
+        return [...merged];
+      });
     }
     if (!salesRes.error && salesRes.data) {
       setSales(
@@ -242,10 +252,22 @@ export function usePosState(site: RentedWebsite, demo: boolean) {
     loadAll();
   }, [loadAll]);
 
-  const categories = useMemo(() => {
-    const uniq = Array.from(new Set(products.map((p) => p.category)));
-    return ["ทั้งหมด", ...uniq];
-  }, [products]);
+  const categories = useMemo(
+    () => ["ทั้งหมด", ...categoryList],
+    [categoryList],
+  );
+
+  function addCategory(raw: string) {
+    const name = raw.trim();
+    if (!name) return;
+    setCategoryList((prev) => (prev.includes(name) ? prev : [...prev, name]));
+  }
+
+  function removeCategory(name: string) {
+    setCategoryList((prev) => prev.filter((c) => c !== name));
+    setPosCategory((prev) => (prev === name ? "ทั้งหมด" : prev));
+    setForm((f) => (f.category === name ? { ...f, category: "" } : f));
+  }
 
   const filteredPosProducts = useMemo(() => {
     const q = posSearch.trim().toLowerCase();
@@ -535,6 +557,8 @@ export function usePosState(site: RentedWebsite, demo: boolean) {
       low_stock_threshold: Number.isInteger(lowStock) && lowStock >= 0 ? lowStock : 5,
     };
 
+    addCategory(payload.category);
+
     if (demo) {
       const now = new Date().toISOString();
       const imageUrl = form.image_url.trim() || null;
@@ -661,6 +685,9 @@ export function usePosState(site: RentedWebsite, demo: boolean) {
     demo,
     path,
     navigate,
+    categoryList,
+    addCategory,
+    removeCategory,
     money,
     formatThaiDateTime,
     paymentLabel,
