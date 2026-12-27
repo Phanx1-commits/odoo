@@ -636,32 +636,32 @@ export default function PosWorkspace({ site, onBack, demo = false }: PosWorkspac
             </div>
           </div>
 
-          <nav className="flex items-center gap-1 rounded-xl bg-slate-100 p-1">
+          <nav className="flex items-center gap-0.5 rounded-lg bg-slate-100 p-0.5">
             <button
               type="button"
               onClick={() => setTab("pos")}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition sm:text-sm ${
+              className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-bold transition ${
                 tab === "pos"
                   ? "bg-white text-brand-700 shadow-xs"
                   : "text-slate-600 hover:text-navy-900"
               }`}
             >
-              <ShoppingCart size={15} />
+              <ShoppingCart size={12} />
               ขายหน้าร้าน
             </button>
             <button
               type="button"
               onClick={() => setTab("inventory")}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition sm:text-sm ${
+              className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-bold transition ${
                 tab === "inventory"
                   ? "bg-white text-brand-700 shadow-xs"
                   : "text-slate-600 hover:text-navy-900"
               }`}
             >
-              <Package size={15} />
+              <Package size={12} />
               คลังสินค้า
               {lowStockCount > 0 && (
-                <span className="rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-700">
+                <span className="rounded-full bg-amber-100 px-1 py-0.5 text-[9px] font-bold text-amber-700">
                   {lowStockCount}
                 </span>
               )}
@@ -669,13 +669,13 @@ export default function PosWorkspace({ site, onBack, demo = false }: PosWorkspac
             <button
               type="button"
               onClick={() => setTab("sales")}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition sm:text-sm ${
+              className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-bold transition ${
                 tab === "sales"
                   ? "bg-white text-brand-700 shadow-xs"
                   : "text-slate-600 hover:text-navy-900"
               }`}
             >
-              <BarChart3 size={15} />
+              <BarChart3 size={12} />
               ยอดขาย
             </button>
           </nav>
@@ -735,14 +735,6 @@ export default function PosWorkspace({ site, onBack, demo = false }: PosWorkspac
                     className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm text-navy-900 shadow-xs outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15"
                   />
                 </div>
-                <button
-                  type="button"
-                  onClick={openAddProduct}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-brand-200 bg-white px-4 py-2.5 text-sm font-bold text-brand-700 hover:bg-brand-50"
-                >
-                  <Plus size={16} />
-                  เพิ่มสินค้า
-                </button>
               </form>
 
               {products.length > 0 && (
