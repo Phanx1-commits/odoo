@@ -111,7 +111,17 @@ const EMPTY_FORM: ProductFormState = {
   low_stock_threshold: "5",
 };
 
-const SAMPLE_PRODUCTS = [
+const SAMPLE_PRODUCTS: Array<{
+  name: string;
+  image_url?: string;
+  barcode: string;
+  category: string;
+  price: number;
+  cost: number;
+  stock: number;
+  low_stock_threshold: number;
+}> = [
+  { name: "ขนมปังปิ้งเนยนมน้ำตาล", image_url: "/menus/butter-milk-sugar.png", barcode: "885000010000", category: "ขนมปังปิ้ง", price: 30, cost: 12, stock: 25, low_stock_threshold: 8 },
   { name: "ขนมปังปิ้งเนย", barcode: "885000010001", category: "ขนมปังปิ้ง", price: 25, cost: 10, stock: 30, low_stock_threshold: 8 },
   { name: "ขนมปังปิ้งนมข้น", barcode: "885000010002", category: "ขนมปังปิ้ง", price: 30, cost: 12, stock: 25, low_stock_threshold: 8 },
   { name: "ขนมปังปิ้งสังขยา", barcode: "885000010003", category: "ขนมปังปิ้ง", price: 30, cost: 12, stock: 20, low_stock_threshold: 8 },
@@ -126,6 +136,7 @@ function makeDemoProducts(siteId: string): PosProduct[] {
     id: `demo-${i + 1}`,
     site_id: siteId,
     name: p.name,
+    image_url: p.image_url ?? null,
     barcode: p.barcode,
     category: p.category,
     price: p.price,
@@ -446,18 +457,27 @@ export default function PosWorkspace({ site, onBack, demo = false }: PosWorkspac
     if (demo) {
       setProducts(makeDemoProducts(site.id));
       setCart([]);
-      showToast("ok", "เพิ่มสินค้าตัวอย่าง 6 รายการเรียบร้อยแล้ว (โหมดสาธิต)");
+      showToast("ok", "เพิ่มสินค้าตัวอย่าง 7 รายการเรียบร้อยแล้ว (โหมดสาธิต)");
       return;
     }
     setSeeding(true);
-    const rows = SAMPLE_PRODUCTS.map((p) => ({ ...p, site_id: site.id }));
+    const rows = SAMPLE_PRODUCTS.map((p) => ({
+      site_id: site.id,
+      name: p.name,
+      barcode: p.barcode,
+      category: p.category,
+      price: p.price,
+      cost: p.cost,
+      stock: p.stock,
+      low_stock_threshold: p.low_stock_threshold,
+    }));
     const { error } = await supabase.from("pos_products").insert(rows);
     setSeeding(false);
     if (error) {
       showToast("err", `เพิ่มสินค้าตัวอย่างไม่สำเร็จ: ${error.message}`);
       return;
     }
-    showToast("ok", "เพิ่มสินค้าตัวอย่าง 6 รายการเรียบร้อยแล้ว!");
+    showToast("ok", "เพิ่มสินค้าตัวอย่าง 7 รายการเรียบร้อยแล้ว!");
     await loadAll();
   }
 
@@ -822,7 +842,7 @@ export default function PosWorkspace({ site, onBack, demo = false }: PosWorkspac
                       ) : (
                         <Sparkles size={16} />
                       )}
-                      เพิ่มสินค้าตัวอย่าง 6 รายการ
+                      เพิ่มสินค้าตัวอย่าง 7 รายการ
                     </PressableButton>
                     <button
                       type="button"
