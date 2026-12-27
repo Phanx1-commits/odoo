@@ -35,22 +35,22 @@ export default function PosWorkspace({
   const tabClass = (active: boolean) =>
     `inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-sm font-bold transition ${
       active
-        ? "bg-white text-navy-900 shadow-sm"
-        : "text-white/80 hover:bg-white/10 hover:text-white"
+        ? "bg-white text-brand-700 shadow-sm shadow-sky-200/70"
+        : "text-slate-500 hover:bg-white/60 hover:text-brand-700"
     }`;
 
   return (
     <PosContext.Provider value={store}>
       <div className="flex min-h-full flex-col bg-slate-50">
         {/* Top Bar */}
-        <header className="sticky top-0 z-30 bg-gradient-to-r from-navy-950 via-navy-900 to-brand-700 shadow-lg shadow-navy-950/20 print:hidden">
+        <header className="sticky top-0 z-30 bg-white/90 shadow-sm shadow-sky-100/70 backdrop-blur-md print:hidden">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
             <div className="flex items-center gap-3 min-w-0">
               {!demo && (
                 <button
                   type="button"
                   onClick={onBack}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 px-3 py-2 text-sm font-semibold text-white/90 backdrop-blur-sm transition hover:bg-white/20"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-sky-100 bg-white px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-sky-50 hover:text-brand-700"
                 >
                   <ArrowLeft size={16} />
                   <span className="hidden sm:inline">หน้าหลัก</span>
@@ -58,22 +58,22 @@ export default function PosWorkspace({
               )}
 
               <div className="flex items-center gap-3 min-w-0">
-                <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white text-brand-700 shadow-md shadow-navy-950/25">
+                <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-sky-400 text-white shadow-md shadow-sky-200">
                   <ShoppingBag size={19} />
-                  <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-navy-900 bg-amber-400" />
+                  <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-sky-300" />
                 </span>
                 <div className="min-w-0">
-                  <h1 className="truncate text-base font-extrabold tracking-tight text-white">
+                  <h1 className="truncate text-base font-extrabold tracking-tight text-navy-900">
                     {site.site_name}
                   </h1>
-                  <p className="truncate font-mono text-[11px] text-sky-200/80">
+                  <p className="truncate font-mono text-[11px] text-brand-600/70">
                     {site.subdomain}.odoo-app.local
                   </p>
                 </div>
               </div>
             </div>
 
-            <nav className="flex items-center gap-1 rounded-2xl bg-white/10 p-1 backdrop-blur-sm">
+            <nav className="flex items-center gap-1 rounded-2xl border border-sky-100 bg-sky-50/70 p-1">
               <a
                 href={`/pos${window.location.search}`}
                 onClick={(e) => {
@@ -96,13 +96,7 @@ export default function PosWorkspace({
                 <Package size={15} />
                 คลังสินค้า
                 {lowStockCount > 0 && (
-                  <span
-                    className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
-                      path === "/inventory"
-                        ? "bg-amber-100 text-amber-700"
-                        : "bg-amber-400 text-navy-900"
-                    }`}
-                  >
+                  <span className="rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-700">
                     {lowStockCount}
                   </span>
                 )}
@@ -120,7 +114,7 @@ export default function PosWorkspace({
               </a>
             </nav>
           </div>
-          <div className="h-0.5 w-full bg-gradient-to-r from-transparent via-brand-400/60 to-transparent" />
+          <div className="h-px w-full bg-gradient-to-r from-transparent via-sky-200 to-transparent" />
         </header>
 
         {/* Toast */}
