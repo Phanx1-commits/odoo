@@ -636,14 +636,14 @@ export default function PosWorkspace({ site, onBack, demo = false }: PosWorkspac
             </div>
           </div>
 
-          <nav className="flex items-center gap-0.5 rounded-lg bg-slate-100 p-0.5">
+          <nav className="flex items-center gap-4">
             <button
               type="button"
               onClick={() => setTab("pos")}
-              className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-bold transition ${
+              className={`inline-flex items-center gap-1 border-b-2 pb-1 text-[11px] font-bold transition ${
                 tab === "pos"
-                  ? "bg-white text-brand-700 shadow-xs"
-                  : "text-slate-600 hover:text-navy-900"
+                  ? "border-brand-600 text-brand-700"
+                  : "border-transparent text-slate-500 hover:text-navy-900"
               }`}
             >
               <ShoppingCart size={12} />
@@ -652,16 +652,16 @@ export default function PosWorkspace({ site, onBack, demo = false }: PosWorkspac
             <button
               type="button"
               onClick={() => setTab("inventory")}
-              className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-bold transition ${
+              className={`inline-flex items-center gap-1 border-b-2 pb-1 text-[11px] font-bold transition ${
                 tab === "inventory"
-                  ? "bg-white text-brand-700 shadow-xs"
-                  : "text-slate-600 hover:text-navy-900"
+                  ? "border-brand-600 text-brand-700"
+                  : "border-transparent text-slate-500 hover:text-navy-900"
               }`}
             >
               <Package size={12} />
               คลังสินค้า
               {lowStockCount > 0 && (
-                <span className="rounded-full bg-amber-100 px-1 py-0.5 text-[9px] font-bold text-amber-700">
+                <span className="rounded-full bg-amber-100 px-1 text-[9px] font-bold text-amber-700">
                   {lowStockCount}
                 </span>
               )}
@@ -669,10 +669,10 @@ export default function PosWorkspace({ site, onBack, demo = false }: PosWorkspac
             <button
               type="button"
               onClick={() => setTab("sales")}
-              className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-bold transition ${
+              className={`inline-flex items-center gap-1 border-b-2 pb-1 text-[11px] font-bold transition ${
                 tab === "sales"
-                  ? "bg-white text-brand-700 shadow-xs"
-                  : "text-slate-600 hover:text-navy-900"
+                  ? "border-brand-600 text-brand-700"
+                  : "border-transparent text-slate-500 hover:text-navy-900"
               }`}
             >
               <BarChart3 size={12} />
