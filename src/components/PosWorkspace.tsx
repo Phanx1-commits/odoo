@@ -866,7 +866,7 @@ export default function PosWorkspace({ site, onBack, demo = false }: PosWorkspac
                         type="button"
                         disabled={out}
                         onClick={() => addToCart(p)}
-                        className={`relative flex flex-col justify-between rounded-2xl border bg-white p-4 text-left shadow-xs transition ${
+                        className={`relative flex flex-col overflow-hidden rounded-2xl border bg-white text-left shadow-xs transition ${
                           out
                             ? "cursor-not-allowed border-slate-200 opacity-55"
                             : inCart > 0
@@ -874,18 +874,19 @@ export default function PosWorkspace({ site, onBack, demo = false }: PosWorkspac
                               : "border-slate-200/90 hover:border-brand-300 hover:shadow-md"
                         }`}
                       >
-                        <div>
-                          {p.image_url ? (
-                            <img
-                              src={p.image_url}
-                              alt={p.name}
-                              className="mb-3 h-24 w-full rounded-xl object-cover"
-                            />
-                          ) : (
-                            <div className="mb-3 flex h-24 w-full items-center justify-center rounded-xl bg-slate-200/70 text-slate-400">
-                              <ImageIcon size={28} aria-label="ยังไม่มีรูปเมนู" />
-                            </div>
-                          )}
+                        {p.image_url ? (
+                          <img
+                            src={p.image_url}
+                            alt={p.name}
+                            className="aspect-square w-full bg-slate-100 object-contain"
+                          />
+                        ) : (
+                          <div className="flex aspect-square w-full items-center justify-center bg-slate-200/70 text-slate-400">
+                            <ImageIcon size={40} aria-label="ยังไม่มีรูปเมนู" />
+                          </div>
+                        )}
+                        <div className="flex flex-1 flex-col justify-between p-4">
+                          <div>
                           <div className="flex items-start justify-between gap-2">
                             <span className="rounded-lg bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
                               {p.category}
@@ -910,17 +911,18 @@ export default function PosWorkspace({ site, onBack, demo = false }: PosWorkspac
                               {p.barcode}
                             </p>
                           )}
-                        </div>
+                          </div>
 
-                        <div className="mt-4 flex items-center justify-between">
-                          <span className="text-lg font-extrabold text-brand-600">
-                            {money(p.price)}
-                          </span>
-                          {inCart > 0 && (
-                            <span className="rounded-full bg-brand-600 px-2 py-0.5 text-xs font-bold text-white">
-                              ในตะกร้า {inCart}
+                          <div className="mt-4 flex items-center justify-between">
+                            <span className="text-lg font-extrabold text-brand-600">
+                              {money(p.price)}
                             </span>
-                          )}
+                            {inCart > 0 && (
+                              <span className="rounded-full bg-brand-600 px-2 py-0.5 text-xs font-bold text-white">
+                                ในตะกร้า {inCart}
+                              </span>
+                            )}
+                          </div>
                         </div>
                       </button>
                     );
