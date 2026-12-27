@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+} from "react";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -30,6 +37,7 @@ type PosProduct = {
   id: string;
   site_id: string;
   name: string;
+  image_url?: string | null;
   barcode: string | null;
   category: string;
   price: number;
@@ -83,6 +91,7 @@ type PosWorkspaceProps = {
 type ProductFormState = {
   id?: string;
   name: string;
+  image_url: string;
   barcode: string;
   category: string;
   price: string;
@@ -93,6 +102,7 @@ type ProductFormState = {
 
 const EMPTY_FORM: ProductFormState = {
   name: "",
+  image_url: "",
   barcode: "",
   category: "เครื่องดื่ม",
   price: "",
@@ -456,10 +466,28 @@ export default function PosWorkspace({ site, onBack, demo = false }: PosWorkspac
     setFormOpen(true);
   }
 
+  function handleImageFile(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      showToast("err", "กรุณาเลือกไฟล์รูปภาพ");
+      return;
+    }
+    if (file.size > 3 * 1024 * 1024) {
+      showToast("err", "รูปต้องมีขนาดไม่เกิน 3 MB");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () =>
+      setForm((f) => ({ ...f, image_url: String(reader.result ?? "") }));
+    reader.readAsDataURL(file);
+  }
+
   function openEditProduct(p: PosProduct) {
     setForm({
       id: p.id,
       name: p.name,
+      image_url: p.image_url ?? "",
       barcode: p.barcode ?? "",
       category: p.category,
       price: String(p.price),
@@ -500,15 +528,29 @@ export default function PosWorkspace({ site, onBack, demo = false }: PosWorkspac
 
     if (demo) {
       const now = new Date().toISOString();
+      const imageUrl = form.image_url.trim() || null;
       setProducts((prev) =>
         form.id
           ? prev.map((p) =>
               p.id === form.id
-                ? { ...p, ...payload, barcode: payload.barcode, updated_at: now }
+                ? {
+                    ...p,
+                    ...payload,
+                    barcode: payload.barcode,
+                    image_url: imageUrl,
+                    updated_at: now,
+                  }
                 : p,
             )
           : [
-              { ...payload, id: `demo-${Date.now()}`, is_active: true, created_at: now, updated_at: now },
+              {
+                ...payload,
+                id: `demo-${Date.now()}`,
+                image_url: imageUrl,
+                is_active: true,
+                created_at: now,
+                updated_at: now,
+              },
               ...prev,
             ],
       );
@@ -813,10 +855,17 @@ export default function PosWorkspace({ site, onBack, demo = false }: PosWorkspac
                         }`}
                       >
                         <div>
-                          {/* Placeholder for menu photo */}
-                          <div className="mb-3 flex h-24 w-full items-center justify-center rounded-xl bg-slate-200/70 text-slate-400">
-                            <ImageIcon size={28} aria-label="ยังไม่มีรูปเมนู" />
-                          </div>
+                          {p.image_url ? (
+                            <img
+                              src={p.image_url}
+                              alt={p.name}
+                              className="mb-3 h-24 w-full rounded-xl object-cover"
+                            />
+                          ) : (
+                            <div className="mb-3 flex h-24 w-full items-center justify-center rounded-xl bg-slate-200/70 text-slate-400">
+                              <ImageIcon size={28} aria-label="ยังไม่มีรูปเมนู" />
+                            </div>
+                          )}
                           <div className="flex items-start justify-between gap-2">
                             <span className="rounded-lg bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
                               {p.category}
@@ -1308,6 +1357,50 @@ export default function PosWorkspace({ site, onBack, demo = false }: PosWorkspac
               </button>
             </div>
             <form onSubmit={handleSaveProduct} className="space-y-3.5 px-6 py-5">
+              <div>
+                <label className="mb-1 block text-xs font-bold text-navy-900">
+                  รูปสินค้า
+                </label>
+                <div className="flex items-center gap-3">
+                  <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-slate-100 text-slate-400">
+                    {form.image_url ? (
+                      <img
+                        src={form.image_url}
+                        alt="ตัวอย่างรูปสินค้า"
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <ImageIcon size={24} />
+                    )}
+                  </div>
+                  <div className="min-w-0 flex-1 space-y-1.5">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleImageFile}
+                      className="block w-full text-xs text-slate-500 file:mr-2 file:rounded-lg file:border-0 file:bg-brand-50 file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-brand-700 hover:file:bg-brand-100"
+                    />
+                    <input
+                      type="text"
+                      value={form.image_url.startsWith("data:") ? "" : form.image_url}
+                      onChange={(e) =>
+                        setForm((f) => ({ ...f, image_url: e.target.value }))
+                      }
+                      placeholder="หรือวางลิงก์รูป (https://...) ไม่เกิน 3 MB"
+                      className="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-xs outline-none focus:border-brand-500"
+                    />
+                    {form.image_url && (
+                      <button
+                        type="button"
+                        onClick={() => setForm((f) => ({ ...f, image_url: "" }))}
+                        className="text-xs font-semibold text-red-500 hover:underline"
+                      >
+                        เอารูปออก
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
               <div>
                 <label className="mb-1 block text-xs font-bold text-navy-900">
                   ชื่อสินค้า *
