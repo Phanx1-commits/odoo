@@ -113,7 +113,12 @@ export default function App() {
   // Demo POS route: /pos?site=<id> works without login and uses placeholder data.
   const routeParams = new URLSearchParams(window.location.search);
   const routePath = window.location.pathname.replace(/\/+$/, "");
-  if (routePath === "/pos" || routeParams.has("site")) {
+  if (
+    routePath === "/pos" ||
+    routePath === "/inventory" ||
+    routePath === "/sales" ||
+    routeParams.has("site")
+  ) {
     const now = new Date().toISOString();
     const demoSite: RentedWebsite = {
       id: routeParams.get("site") || "demo-site",
