@@ -80,3 +80,285 @@ body {
   background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
   background-size: 24px 24px;
 }
+
+/* ---------- Left panel cards: enter + float ---------- */
+
+@keyframes card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes card-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes icon-bounce {
+  0% {
+    transform: scale(1) rotate(0deg);
+  }
+  45% {
+    transform: scale(1.18) rotate(-8deg);
+  }
+  100% {
+    transform: scale(1.06) rotate(0deg);
+  }
+}
+
+.card-enter {
+  animation: card-enter 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.card-float {
+  animation: card-float 5.5s ease-in-out infinite;
+  animation-delay: var(--float-delay, 0s);
+}
+
+/* การ์ดโต้ตอบกับเมาส์: ยกตาม hover + เอียง 3D ตามตำแหน่งเมาส์ (tilt ผ่าน CSS vars) */
+.stat-card {
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  --mx: 50%;
+  --my: 50%;
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition:
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 280ms ease,
+    border-color 280ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card-float:hover {
+    animation-play-state: paused;
+  }
+
+  /* การ์ดดึงตามเมาส์ (magnetic): translate ตาม --mag-x/y แล้วเอียง */
+  .stat-card:hover {
+    transform: perspective(700px) translate3d(var(--mag-x, 0px), calc(-5px + var(--mag-y, 0px)), 0)
+      rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+    border-color: rgb(147 197 253); /* sky-300 */
+    box-shadow:
+      0 14px 30px -12px rgb(14 116 214 / 0.28),
+      0 2px 6px -2px rgb(14 116 214 / 0.12);
+  }
+
+  /* ไอคอนในการ์ด: ดีดตัว + เอียงตอน hover */
+  .stat-card:hover .card-icon {
+    animation: icon-bounce 520ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  /* กลุ่ม avatar: ทีมขยับตามเมาส์ */
+  .stat-card:hover .team-avatars > * {
+    transform: translateX(var(--mag-x, 0px));
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* ไฟสะท้อนตามเมาส์ */
+  .stat-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(
+      220px circle at var(--mx) var(--my),
+      rgb(255 255 255 / 0.55),
+      transparent 65%
+    );
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 280ms ease;
+  }
+
+  .stat-card:hover::before {
+    opacity: 1;
+  }
+
+  /* เนื้อหาในการ์ดลอยหน้านิดหน่อยตอนเอียง */
+  .stat-card > * {
+    transform: translateZ(18px);
+  }
+
+  .stat-card:active {
+    transform: perspective(700px) translateY(-2px) scale(0.985);
+    transition-duration: 90ms;
+  }
+}
+
+/* ---------- Press feedback (กด + หลังกด) ---------- */
+
+@keyframes ripple {
+  from {
+    opacity: 0.45;
+    transform: translate(-50%, -50%) scale(0);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes press-pop {
+  0% {
+    transform: scale(0.95);
+  }
+  55% {
+    transform: scale(1.035);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes press-ring {
+  0% {
+    opacity: 0.55;
+    box-shadow: 0 0 0 0 currentColor;
+  }
+  100% {
+    opacity: 0;
+    box-shadow: 0 0 0 10px currentColor;
+  }
+}
+
+@keyframes check-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.3) rotate(-25deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.15) rotate(6deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+  }
+}
+
+@keyframes shake-x {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-5px);
+  }
+  40% {
+    transform: translateX(5px);
+  }
+  60% {
+    transform: translateX(-3px);
+  }
+  80% {
+    transform: translateX(3px);
+  }
+}
+
+.pressable {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    transform 140ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 180ms ease,
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    opacity 180ms ease;
+}
+
+.pressable:not(:disabled):active {
+  transform: scale(0.955);
+  transition-duration: 60ms;
+}
+
+.pressable.is-popped {
+  animation: press-pop 380ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.pressable.is-confirmed {
+  animation: press-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.pressable .ripple {
+  position: absolute;
+  left: var(--ripple-x, 50%);
+  top: var(--ripple-y, 50%);
+  width: var(--ripple-size, 160px);
+  height: var(--ripple-size, 160px);
+  border-radius: 9999px;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  z-index: -1;
+  animation: ripple 620ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.pressable.is-ringing::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  animation: press-ring 520ms ease-out forwards;
+}
+
+.press-link {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: transform 120ms ease, color 180ms ease, opacity 180ms ease;
+}
+
+.press-link:active {
+  transform: scale(0.94);
+  transition-duration: 50ms;
+}
+
+.animate-check-pop {
+  animation: check-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.animate-shake {
+  animation: shake-x 420ms ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pressable,
+  .pressable:not(:disabled):active,
+  .pressable.is-popped,
+  .pressable.is-confirmed,
+  .press-link,
+  .press-link:active {
+    animation: none !important;
+    transform: none !important;
+    transition-duration: 1ms !important;
+  }
+  .pressable .ripple,
+  .pressable.is-ringing::after {
+    display: none;
+  }
+  .card-enter,
+  .card-float {
+    animation: none;
+  }
+  .stat-card:hover {
+    transform: none;
+  }
+  .stat-card::before {
+    display: none;
+  }
+}

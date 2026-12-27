@@ -1,6 +1,8 @@
 import { useMemo, useState, type FormEvent } from "react";
-import { ArrowRight, Loader2, Lock, Mail, User } from "lucide-react";
+import { ArrowRight, CheckCircle2, Loader2, Lock, Mail, User } from "lucide-react";
+import { supabase, translateAuthError } from "../lib/supabase";
 import Field from "./Field";
+import PressableButton from "./PressableButton";
 
 type RegisterFormProps = {
   onSwitch: () => void;
@@ -31,6 +33,8 @@ export default function RegisterForm({ onSwitch, onSuccess }: RegisterFormProps)
   const [confirm, setConfirm] = useState("");
   const [terms, setTerms] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
+  const [formError, setFormError] = useState<string | null>(null);
+  const [confirmationEmail, setConfirmationEmail] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   const strength = useMemo(() => strengthOf(password), [password]);
@@ -59,22 +63,75 @@ export default function RegisterForm({ onSwitch, onSuccess }: RegisterFormProps)
     return next;
   }
 
-  function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    setFormError(null);
     const next = validate();
     setErrors(next);
     if (Object.keys(next).length > 0) return;
 
     setLoading(true);
-    // TODO: เชื่อมต่อฐานข้อมูลจริง
-    window.setTimeout(() => {
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email: email.trim(),
+        password,
+        options: {
+          data: {
+            full_name: name.trim(),
+            accepted_terms_at: new Date().toISOString(),
+          },
+          emailRedirectTo: window.location.origin,
+        },
+      });
+      if (error) {
+        setFormError(translateAuthError(error.message));
+        return;
+      }
+      if (data.session) {
+        onSuccess(name.trim());
+      } else {
+        setConfirmationEmail(email.trim());
+      }
+    } catch (err) {
+      setFormError(
+        err instanceof Error
+          ? translateAuthError(err.message)
+          : "เกิดข้อผิดพลาดในการสมัครสมาชิก",
+      );
+    } finally {
       setLoading(false);
-      onSuccess(name.trim());
-    }, 1100);
+    }
   }
 
-  const clearError = (key: keyof Errors) =>
+  const clearError = (key: keyof Errors) => {
     setErrors((prev) => ({ ...prev, [key]: undefined }));
+    setFormError(null);
+  };
+
+  if (confirmationEmail) {
+    return (
+      <div key="register-confirm" className="animate-pop text-center">
+        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
+          <CheckCircle2 size={30} />
+        </span>
+        <h2 className="mt-5 text-2xl font-extrabold tracking-tight text-navy-900">
+          กรุณายืนยันอีเมลของคุณ
+        </h2>
+        <p className="mt-2 text-[15px] text-slate-500">
+          เราได้ส่งลิงก์ยืนยันบัญชีไปยัง{" "}
+          <span className="font-semibold text-navy-900">{confirmationEmail}</span> แล้ว
+          กรุณากดยืนยันก่อนเข้าสู่ระบบ
+        </p>
+        <PressableButton
+          type="button"
+          onClick={onSwitch}
+          className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-brand-600 to-brand-500 py-3.5 text-[15px] font-bold text-white shadow-lg shadow-brand-500/30 hover:shadow-xl hover:shadow-brand-500/35"
+        >
+          กลับไปหน้าเข้าสู่ระบบ <ArrowRight size={18} />
+        </PressableButton>
+      </div>
+    );
+  }
 
   return (
     <div key="register" className="animate-pop">
@@ -86,7 +143,7 @@ export default function RegisterForm({ onSwitch, onSuccess }: RegisterFormProps)
         <button
           type="button"
           onClick={onSwitch}
-          className="font-semibold text-brand-600 underline-offset-4 transition hover:text-brand-700 hover:underline"
+          className="press-link font-semibold text-brand-600 underline-offset-4 hover:text-brand-700 hover:underline"
         >
           เข้าสู่ระบบ
         </button>
@@ -197,10 +254,16 @@ export default function RegisterForm({ onSwitch, onSuccess }: RegisterFormProps)
           )}
         </div>
 
-        <button
+        {formError && (
+          <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-600">
+            {formError}
+          </div>
+        )}
+
+        <PressableButton
           type="submit"
           disabled={loading}
-          className="group flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-brand-600 to-brand-500 py-3.5 text-[15px] font-bold text-white shadow-lg shadow-brand-500/30 transition hover:-translate-y-0.5 hover:shadow-xl hover:shadow-brand-500/35 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:translate-y-0"
+          className="group flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-brand-600 to-brand-500 py-3.5 text-[15px] font-bold text-white shadow-lg shadow-brand-500/30 hover:shadow-xl hover:shadow-brand-500/35 disabled:cursor-not-allowed disabled:opacity-70"
         >
           {loading ? (
             <>
@@ -215,7 +278,7 @@ export default function RegisterForm({ onSwitch, onSuccess }: RegisterFormProps)
               />
             </>
           )}
-        </button>
+        </PressableButton>
       </form>
     </div>
   );

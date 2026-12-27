@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { ArrowRight, Loader2, Lock, Mail } from "lucide-react";
+import { supabase, translateAuthError } from "../lib/supabase";
 import Field from "./Field";
+import PressableButton from "./PressableButton";
 
 type LoginFormProps = {
   onSwitch: () => void;
@@ -13,6 +15,8 @@ export default function LoginForm({ onSwitch, onSuccess }: LoginFormProps) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<Errors>({});
+  const [formError, setFormError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   function validate(): Errors {
@@ -24,22 +28,78 @@ export default function LoginForm({ onSwitch, onSuccess }: LoginFormProps) {
     return next;
   }
 
-  function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    setFormError(null);
+    setNotice(null);
     const next = validate();
     setErrors(next);
     if (Object.keys(next).length > 0) return;
 
     setLoading(true);
-    // TODO: เชื่อมต่อฐานข้อมูลจริง
-    window.setTimeout(() => {
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
+      if (error) {
+        setFormError(translateAuthError(error.message));
+        return;
+      }
+      const metaName = data.user?.user_metadata?.full_name;
+      const displayName =
+        typeof metaName === "string" && metaName.trim()
+          ? metaName.trim()
+          : (data.user?.email ?? email.trim()).split("@")[0];
+      onSuccess(displayName);
+    } catch (err) {
+      setFormError(
+        err instanceof Error
+          ? translateAuthError(err.message)
+          : "เกิดข้อผิดพลาดในการเข้าสู่ระบบ",
+      );
+    } finally {
       setLoading(false);
-      onSuccess(email.trim().split("@")[0]);
-    }, 900);
+    }
   }
 
-  const clearError = (key: keyof Errors) =>
+  async function handleForgotPassword() {
+    setFormError(null);
+    setNotice(null);
+    const trimmed = email.trim();
+    if (!trimmed || !/^\S+@\S+\.\S+$/.test(trimmed)) {
+      setErrors((prev) => ({
+        ...prev,
+        email: "กรุณากรอกอีเมลที่ถูกต้องก่อนกดลืมรหัสผ่าน",
+      }));
+      return;
+    }
+    setLoading(true);
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(trimmed, {
+        redirectTo: window.location.origin,
+      });
+      if (error) {
+        setFormError(translateAuthError(error.message));
+      } else {
+        setNotice("ส่งลิงก์รีเซ็ตรหัสผ่านไปยังอีเมลของคุณแล้ว กรุณาตรวจสอบกล่องจดหมาย");
+      }
+    } catch (err) {
+      setFormError(
+        err instanceof Error
+          ? translateAuthError(err.message)
+          : "ไม่สามารถส่งอีเมลรีเซ็ตรหัสผ่านได้",
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  const clearError = (key: keyof Errors) => {
     setErrors((prev) => ({ ...prev, [key]: undefined }));
+    setFormError(null);
+    setNotice(null);
+  };
 
   return (
     <div key="login" className="animate-pop">
@@ -51,7 +111,7 @@ export default function LoginForm({ onSwitch, onSuccess }: LoginFormProps) {
         <button
           type="button"
           onClick={onSwitch}
-          className="font-semibold text-brand-600 underline-offset-4 transition hover:text-brand-700 hover:underline"
+          className="press-link font-semibold text-brand-600 underline-offset-4 hover:text-brand-700 hover:underline"
         >
           สมัครสมาชิก
         </button>
@@ -97,16 +157,29 @@ export default function LoginForm({ onSwitch, onSuccess }: LoginFormProps) {
           </label>
           <button
             type="button"
-            className="font-semibold text-brand-600 underline-offset-4 transition hover:text-brand-700 hover:underline"
+            onClick={handleForgotPassword}
+            disabled={loading}
+            className="press-link font-semibold text-brand-600 underline-offset-4 hover:text-brand-700 hover:underline disabled:opacity-60"
           >
             ลืมรหัสผ่าน?
           </button>
         </div>
 
-        <button
+        {formError && (
+          <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-600">
+            {formError}
+          </div>
+        )}
+        {notice && (
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700">
+            {notice}
+          </div>
+        )}
+
+        <PressableButton
           type="submit"
           disabled={loading}
-          className="group flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-brand-600 to-brand-500 py-3.5 text-[15px] font-bold text-white shadow-lg shadow-brand-500/30 transition hover:-translate-y-0.5 hover:shadow-xl hover:shadow-brand-500/35 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:translate-y-0"
+          className="group flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-brand-600 to-brand-500 py-3.5 text-[15px] font-bold text-white shadow-lg shadow-brand-500/30 hover:shadow-xl hover:shadow-brand-500/35 disabled:cursor-not-allowed disabled:opacity-70"
         >
           {loading ? (
             <>
@@ -121,7 +194,7 @@ export default function LoginForm({ onSwitch, onSuccess }: LoginFormProps) {
               />
             </>
           )}
-        </button>
+        </PressableButton>
       </form>
     </div>
   );

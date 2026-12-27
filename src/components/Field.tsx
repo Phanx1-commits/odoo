@@ -48,7 +48,7 @@ export default function Field({
           <button
             type="button"
             onClick={() => setShow((v) => !v)}
-            className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-slate-400 transition hover:text-brand-600"
+            className="press-link absolute inset-y-0 right-0 flex w-11 items-center justify-center text-slate-400 hover:text-brand-600"
             aria-label={show ? "ซ่อนรหัสผ่าน" : "แสดงรหัสผ่าน"}
             tabIndex={-1}
           >
