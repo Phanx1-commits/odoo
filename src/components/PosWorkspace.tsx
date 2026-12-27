@@ -885,10 +885,10 @@ export default function PosWorkspace({ site, onBack, demo = false }: PosWorkspac
                             <ImageIcon size={40} aria-label="ยังไม่มีรูปเมนู" />
                           </div>
                         )}
-                        <div className="flex flex-1 flex-col justify-between p-4">
+                        <div className="absolute inset-x-0 bottom-0 flex flex-col justify-between bg-gradient-to-t from-black/80 via-black/45 to-transparent p-4 text-white">
                           <div>
                           <div className="flex items-start justify-between gap-2">
-                            <span className="rounded-lg bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
+                            <span className="rounded-lg bg-white/20 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur-sm">
                               {p.category}
                             </span>
                             <span
@@ -903,18 +903,18 @@ export default function PosWorkspace({ site, onBack, demo = false }: PosWorkspac
                               {out ? "หมดสต็อก" : `เหลือ ${p.stock}`}
                             </span>
                           </div>
-                          <h3 className="mt-3 text-sm font-bold text-navy-900">
+                          <h3 className="mt-1.5 text-sm font-bold text-white drop-shadow-sm">
                             {p.name}
                           </h3>
                           {p.barcode && (
-                            <p className="mt-0.5 font-mono text-[11px] text-slate-400">
+                            <p className="mt-0.5 font-mono text-[11px] text-white/70">
                               {p.barcode}
                             </p>
                           )}
                           </div>
 
-                          <div className="mt-4 flex items-center justify-between">
-                            <span className="text-lg font-extrabold text-brand-600">
+                          <div className="mt-2 flex items-center justify-between">
+                            <span className="text-lg font-extrabold text-white drop-shadow-sm">
                               {money(p.price)}
                             </span>
                             {inCart > 0 && (
