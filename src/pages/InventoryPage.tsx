@@ -1,4 +1,5 @@
 import {
+  Image as ImageIcon,
   Pencil,
   Plus,
   Search,
@@ -74,12 +75,27 @@ export default function InventoryPage() {
                       return (
                         <tr key={p.id} className="hover:bg-slate-50/70">
                           <td className="px-5 py-3.5">
-                            <p className="font-bold text-navy-900">{p.name}</p>
-                            {p.barcode && (
-                              <p className="font-mono text-[11px] text-slate-400">
-                                {p.barcode}
-                              </p>
-                            )}
+                            <div className="flex items-center gap-3">
+                              {p.image_url ? (
+                                <img
+                                  src={p.image_url}
+                                  alt={p.name}
+                                  className="h-12 w-12 shrink-0 rounded-xl border border-slate-200 bg-slate-100 object-cover"
+                                />
+                              ) : (
+                                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-100 text-slate-400">
+                                  <ImageIcon size={20} aria-label="ยังไม่มีรูปสินค้า" />
+                                </span>
+                              )}
+                              <div className="min-w-0">
+                                <p className="font-bold text-navy-900">{p.name}</p>
+                                {p.barcode && (
+                                  <p className="font-mono text-[11px] text-slate-400">
+                                    {p.barcode}
+                                  </p>
+                                )}
+                              </div>
+                            </div>
                           </td>
                           <td className="px-4 py-3.5">
                             <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">
