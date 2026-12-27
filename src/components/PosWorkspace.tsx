@@ -14,6 +14,7 @@ import {
   Printer,
   QrCode,
   Receipt,
+  Image as ImageIcon,
   Search,
   ShoppingBag,
   ShoppingCart,
@@ -101,12 +102,12 @@ const EMPTY_FORM: ProductFormState = {
 };
 
 const SAMPLE_PRODUCTS = [
-  { name: "น้ำดื่มขนาด 600 มล.", barcode: "885000010001", category: "เครื่องดื่ม", price: 10, cost: 5, stock: 50, low_stock_threshold: 10 },
-  { name: "ชาเขียวเย็น 500 มล.", barcode: "885000010002", category: "เครื่องดื่ม", price: 25, cost: 15, stock: 30, low_stock_threshold: 8 },
-  { name: "ขนมปังโฮลวีต", barcode: "885000020001", category: "อาหาร", price: 42, cost: 28, stock: 12, low_stock_threshold: 5 },
-  { name: "บะหมี่กึ่งสำเร็จรูป", barcode: "885000020002", category: "อาหาร", price: 8, cost: 5, stock: 80, low_stock_threshold: 15 },
-  { name: "สบู่เหลวอาบน้ำ 400 มล.", barcode: "885000030001", category: "ของใช้", price: 89, cost: 55, stock: 4, low_stock_threshold: 5 },
-  { name: "ทิชชู่กล่อง 150 แผ่น", barcode: "885000030002", category: "ของใช้", price: 35, cost: 22, stock: 24, low_stock_threshold: 6 },
+  { name: "ขนมปังปิ้งเนย", barcode: "885000010001", category: "ขนมปังปิ้ง", price: 25, cost: 10, stock: 30, low_stock_threshold: 8 },
+  { name: "ขนมปังปิ้งนมข้น", barcode: "885000010002", category: "ขนมปังปิ้ง", price: 30, cost: 12, stock: 25, low_stock_threshold: 8 },
+  { name: "ขนมปังปิ้งสังขยา", barcode: "885000010003", category: "ขนมปังปิ้ง", price: 30, cost: 12, stock: 20, low_stock_threshold: 8 },
+  { name: "ขนมปังปิ้งช็อกโกแลต", barcode: "885000010004", category: "ขนมปังปิ้ง", price: 35, cost: 14, stock: 18, low_stock_threshold: 6 },
+  { name: "ชาไทยเย็น", barcode: "885000020001", category: "เครื่องดื่ม", price: 35, cost: 15, stock: 40, low_stock_threshold: 10 },
+  { name: "กาแฟเย็น", barcode: "885000020002", category: "เครื่องดื่ม", price: 40, cost: 18, stock: 36, low_stock_threshold: 10 },
 ];
 
 function makeDemoProducts(siteId: string): PosProduct[] {
@@ -812,6 +813,10 @@ export default function PosWorkspace({ site, onBack, demo = false }: PosWorkspac
                         }`}
                       >
                         <div>
+                          {/* Placeholder for menu photo */}
+                          <div className="mb-3 flex h-24 w-full items-center justify-center rounded-xl bg-slate-200/70 text-slate-400">
+                            <ImageIcon size={28} aria-label="ยังไม่มีรูปเมนู" />
+                          </div>
                           <div className="flex items-start justify-between gap-2">
                             <span className="rounded-lg bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
                               {p.category}
