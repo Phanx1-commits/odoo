@@ -636,32 +636,32 @@ export default function PosWorkspace({ site, onBack, demo = false }: PosWorkspac
             </div>
           </div>
 
-          <nav className="flex items-center gap-4">
+          <nav className="flex items-center gap-6">
             <button
               type="button"
               onClick={() => setTab("pos")}
-              className={`inline-flex items-center gap-1 border-b-2 pb-1 text-[11px] font-bold transition ${
+              className={`inline-flex items-center gap-1.5 border-b-2 pb-1.5 text-sm font-bold transition ${
                 tab === "pos"
                   ? "border-brand-600 text-brand-700"
                   : "border-transparent text-slate-500 hover:text-navy-900"
               }`}
             >
-              <ShoppingCart size={12} />
+              <ShoppingCart size={16} />
               ขายหน้าร้าน
             </button>
             <button
               type="button"
               onClick={() => setTab("inventory")}
-              className={`inline-flex items-center gap-1 border-b-2 pb-1 text-[11px] font-bold transition ${
+              className={`inline-flex items-center gap-1.5 border-b-2 pb-1.5 text-sm font-bold transition ${
                 tab === "inventory"
                   ? "border-brand-600 text-brand-700"
                   : "border-transparent text-slate-500 hover:text-navy-900"
               }`}
             >
-              <Package size={12} />
+              <Package size={16} />
               คลังสินค้า
               {lowStockCount > 0 && (
-                <span className="rounded-full bg-amber-100 px-1 text-[9px] font-bold text-amber-700">
+                <span className="rounded-full bg-amber-100 px-1.5 py-0.5 text-[11px] font-bold text-amber-700">
                   {lowStockCount}
                 </span>
               )}
@@ -669,13 +669,13 @@ export default function PosWorkspace({ site, onBack, demo = false }: PosWorkspac
             <button
               type="button"
               onClick={() => setTab("sales")}
-              className={`inline-flex items-center gap-1 border-b-2 pb-1 text-[11px] font-bold transition ${
+              className={`inline-flex items-center gap-1.5 border-b-2 pb-1.5 text-sm font-bold transition ${
                 tab === "sales"
                   ? "border-brand-600 text-brand-700"
                   : "border-transparent text-slate-500 hover:text-navy-900"
               }`}
             >
-              <BarChart3 size={12} />
+              <BarChart3 size={16} />
               ยอดขาย
             </button>
           </nav>
