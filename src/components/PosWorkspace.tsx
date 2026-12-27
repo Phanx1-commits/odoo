@@ -866,12 +866,12 @@ export default function PosWorkspace({ site, onBack, demo = false }: PosWorkspac
                         type="button"
                         disabled={out}
                         onClick={() => addToCart(p)}
-                        className={`relative flex flex-col overflow-hidden rounded-2xl border bg-white text-left shadow-xs transition ${
+                        className={`relative flex flex-col overflow-hidden rounded-2xl text-left transition ${
                           out
-                            ? "cursor-not-allowed border-slate-200 opacity-55"
+                            ? "cursor-not-allowed opacity-55"
                             : inCart > 0
-                              ? "border-brand-400 ring-2 ring-brand-500/15"
-                              : "border-slate-200/90 hover:border-brand-300 hover:shadow-md"
+                              ? "ring-2 ring-brand-500/60"
+                              : "hover:ring-2 hover:ring-brand-300/60"
                         }`}
                       >
                         {p.image_url ? (
