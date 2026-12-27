@@ -75,6 +75,8 @@ type Tab = "pos" | "inventory" | "sales";
 type PosWorkspaceProps = {
   site: RentedWebsite;
   onBack: () => void;
+  /** Demo mode: uses sample data in memory and does not touch Supabase. */
+  demo?: boolean;
 };
 
 type ProductFormState = {
@@ -107,6 +109,24 @@ const SAMPLE_PRODUCTS = [
   { name: "ทิชชู่กล่อง 150 แผ่น", barcode: "885000030002", category: "ของใช้", price: 35, cost: 22, stock: 24, low_stock_threshold: 6 },
 ];
 
+function makeDemoProducts(siteId: string): PosProduct[] {
+  const now = new Date().toISOString();
+  return SAMPLE_PRODUCTS.map((p, i) => ({
+    id: `demo-${i + 1}`,
+    site_id: siteId,
+    name: p.name,
+    barcode: p.barcode,
+    category: p.category,
+    price: p.price,
+    cost: p.cost,
+    stock: p.stock,
+    low_stock_threshold: p.low_stock_threshold,
+    is_active: true,
+    created_at: now,
+    updated_at: now,
+  }));
+}
+
 function money(val: number): string {
   return `฿${Number(val || 0).toLocaleString("th-TH", {
     minimumFractionDigits: Number(val) % 1 === 0 ? 0 : 2,
@@ -126,7 +146,7 @@ function paymentLabel(method: PosSale["payment_method"]): string {
   return "เงินสด";
 }
 
-export default function PosWorkspace({ site, onBack }: PosWorkspaceProps) {
+export default function PosWorkspace({ site, onBack, demo = false }: PosWorkspaceProps) {
   const [tab, setTab] = useState<Tab>("pos");
   const [products, setProducts] = useState<PosProduct[]>([]);
   const [sales, setSales] = useState<PosSale[]>([]);
@@ -160,6 +180,14 @@ export default function PosWorkspace({ site, onBack }: PosWorkspaceProps) {
 
   const loadAll = useCallback(async () => {
     setLoading(true);
+    if (demo) {
+      setProducts((prev) =>
+        prev.length > 0 ? prev : makeDemoProducts(site.id),
+      );
+      setSales((prev) => prev);
+      setLoading(false);
+      return;
+    }
     const [prodRes, salesRes] = await Promise.all([
       supabase
         .from("pos_products")
@@ -197,7 +225,7 @@ export default function PosWorkspace({ site, onBack }: PosWorkspaceProps) {
       );
     }
     setLoading(false);
-  }, [site.id]);
+  }, [site.id, demo]);
 
   useEffect(() => {
     loadAll();
@@ -324,6 +352,52 @@ export default function PosWorkspace({ site, onBack }: PosWorkspaceProps) {
       return;
     }
 
+    if (demo) {
+      const createdAt = new Date().toISOString();
+      const subtotalDemo = cart.reduce(
+        (sum, item) => sum + item.product.price * item.qty,
+        0,
+      );
+      const costDemo = cart.reduce(
+        (sum, item) => sum + item.product.cost * item.qty,
+        0,
+      );
+      const receipt: PosSale = {
+        id: `demo-sale-${Date.now()}`,
+        site_id: site.id,
+        receipt_no: `DEMO-${String(sales.length + 1).padStart(4, "0")}`,
+        payment_method: paymentMethod,
+        subtotal: subtotalDemo,
+        discount,
+        total: Math.max(subtotalDemo - discount, 0),
+        total_cost: costDemo,
+        cash_received: paymentMethod === "cash" ? cashNum : null,
+        change_amount: paymentMethod === "cash" ? changeAmount : null,
+        note: "โหมดสาธิต",
+        created_at: createdAt,
+        items: cart.map((item) => ({
+          product_id: item.product.id,
+          product_name: item.product.name,
+          unit_price: item.product.price,
+          qty: item.qty,
+          line_total: item.product.price * item.qty,
+        })),
+      };
+      setProducts((prev) =>
+        prev.map((p) => {
+          const qty = cart.find((c) => c.product.id === p.id)?.qty ?? 0;
+          return qty > 0 ? { ...p, stock: Math.max(p.stock - qty, 0) } : p;
+        }),
+      );
+      setSales((prev) => [receipt, ...prev]);
+      setActiveReceipt(receipt);
+      setCart([]);
+      setDiscountInput("");
+      setCashReceivedInput("");
+      showToast("ok", `ชำระเงินสำเร็จ (โหมดสาธิต) เลขที่ใบเสร็จ ${receipt.receipt_no}`);
+      return;
+    }
+
     setCheckingOut(true);
     try {
       const payload = cart.map((item) => ({
@@ -358,6 +432,12 @@ export default function PosWorkspace({ site, onBack }: PosWorkspaceProps) {
   }
 
   async function handleSeedSamples() {
+    if (demo) {
+      setProducts(makeDemoProducts(site.id));
+      setCart([]);
+      showToast("ok", "เพิ่มสินค้าตัวอย่าง 6 รายการเรียบร้อยแล้ว (โหมดสาธิต)");
+      return;
+    }
     setSeeding(true);
     const rows = SAMPLE_PRODUCTS.map((p) => ({ ...p, site_id: site.id }));
     const { error } = await supabase.from("pos_products").insert(rows);
@@ -406,7 +486,6 @@ export default function PosWorkspace({ site, onBack }: PosWorkspaceProps) {
       return;
     }
 
-    setSavingProduct(true);
     const payload = {
       site_id: site.id,
       name,
@@ -417,6 +496,27 @@ export default function PosWorkspace({ site, onBack }: PosWorkspaceProps) {
       stock: Number.isInteger(stock) && stock >= 0 ? stock : 0,
       low_stock_threshold: Number.isInteger(lowStock) && lowStock >= 0 ? lowStock : 5,
     };
+
+    if (demo) {
+      const now = new Date().toISOString();
+      setProducts((prev) =>
+        form.id
+          ? prev.map((p) =>
+              p.id === form.id
+                ? { ...p, ...payload, barcode: payload.barcode, updated_at: now }
+                : p,
+            )
+          : [
+              { ...payload, id: `demo-${Date.now()}`, is_active: true, created_at: now, updated_at: now },
+              ...prev,
+            ],
+      );
+      setFormOpen(false);
+      showToast("ok", form.id ? "แก้ไขสินค้าเรียบร้อยแล้ว (โหมดสาธิต)" : "เพิ่มสินค้าใหม่เรียบร้อยแล้ว (โหมดสาธิต)");
+      return;
+    }
+
+    setSavingProduct(true);
 
     const res = form.id
       ? await supabase.from("pos_products").update(payload).eq("id", form.id)
@@ -439,6 +539,15 @@ export default function PosWorkspace({ site, onBack }: PosWorkspaceProps) {
   }
 
   async function handleQuickRestock(p: PosProduct, amount: number) {
+    if (demo) {
+      setProducts((prev) =>
+        prev.map((row) =>
+          row.id === p.id ? { ...row, stock: row.stock + amount } : row,
+        ),
+      );
+      showToast("ok", `เติมสต็อก "${p.name}" +${amount} ชิ้นแล้ว (โหมดสาธิต)`);
+      return;
+    }
     const { error } = await supabase
       .from("pos_products")
       .update({ stock: p.stock + amount })
@@ -452,6 +561,13 @@ export default function PosWorkspace({ site, onBack }: PosWorkspaceProps) {
   }
 
   async function handleDeleteProduct(id: string) {
+    if (demo) {
+      setProducts((prev) => prev.filter((p) => p.id !== id));
+      setCart((prev) => prev.filter((item) => item.product.id !== id));
+      setConfirmDeleteId(null);
+      showToast("ok", "ลบสินค้าเรียบร้อยแล้ว (โหมดสาธิต)");
+      return;
+    }
     const { error } = await supabase.from("pos_products").delete().eq("id", id);
     setConfirmDeleteId(null);
     if (error) {
@@ -464,6 +580,10 @@ export default function PosWorkspace({ site, onBack }: PosWorkspaceProps) {
   }
 
   async function openReceipt(sale: PosSale) {
+    if (demo) {
+      setActiveReceipt(sale);
+      return;
+    }
     setLoadingReceiptId(sale.id);
     const { data, error } = await supabase
       .from("pos_sale_items")

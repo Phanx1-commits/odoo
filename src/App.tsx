@@ -110,6 +110,36 @@ export default function App() {
     setMode("login");
   }
 
+  // Demo POS route: /pos?site=<id> works without login and uses placeholder data.
+  const routeParams = new URLSearchParams(window.location.search);
+  const routePath = window.location.pathname.replace(/\/+$/, "");
+  if (routePath === "/pos" || routeParams.has("site")) {
+    const now = new Date().toISOString();
+    const demoSite: RentedWebsite = {
+      id: routeParams.get("site") || "demo-site",
+      owner_id: "demo",
+      template_slug: "retail-pos",
+      site_name: routeParams.get("name") || "ร้านสาธิต",
+      subdomain: routeParams.get("shop") || "zonten",
+      status: "trial",
+      monthly_price: 0,
+      created_at: now,
+      updated_at: now,
+    };
+    return (
+      <>
+        <PosWorkspace
+          site={demoSite}
+          demo
+          onBack={() => {
+            window.location.href = "/";
+          }}
+        />
+        <CookieConsent />
+      </>
+    );
+  }
+
   return (
     <>
       {initializing ? (
