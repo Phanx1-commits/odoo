@@ -33,46 +33,47 @@ export default function PosWorkspace({
   const { path, navigate, toast, setToast, loading, lowStockCount } = store;
 
   const tabClass = (active: boolean) =>
-    `inline-flex items-center gap-1.5 border-b-2 pb-1.5 text-sm font-bold transition ${
+    `inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-sm font-bold transition ${
       active
-        ? "border-brand-600 text-brand-700"
-        : "border-transparent text-slate-500 hover:text-navy-900"
+        ? "bg-white text-navy-900 shadow-sm"
+        : "text-white/80 hover:bg-white/10 hover:text-white"
     }`;
 
   return (
     <PosContext.Provider value={store}>
       <div className="flex min-h-full flex-col bg-slate-50">
         {/* Top Bar */}
-        <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-md print:hidden">
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <header className="sticky top-0 z-30 bg-gradient-to-r from-navy-950 via-navy-900 to-brand-700 shadow-lg shadow-navy-950/20 print:hidden">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
             <div className="flex items-center gap-3 min-w-0">
               {!demo && (
                 <button
                   type="button"
                   onClick={onBack}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 px-3 py-2 text-sm font-semibold text-white/90 backdrop-blur-sm transition hover:bg-white/20"
                 >
                   <ArrowLeft size={16} />
                   <span className="hidden sm:inline">หน้าหลัก</span>
                 </button>
               )}
 
-              <div className="flex items-center gap-2.5 min-w-0">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white shadow-sm">
-                  <ShoppingBag size={18} />
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white text-brand-700 shadow-md shadow-navy-950/25">
+                  <ShoppingBag size={19} />
+                  <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-navy-900 bg-amber-400" />
                 </span>
                 <div className="min-w-0">
-                  <h1 className="truncate text-sm font-extrabold text-navy-900 sm:text-base">
+                  <h1 className="truncate text-base font-extrabold tracking-tight text-white">
                     {site.site_name}
                   </h1>
-                  <p className="truncate font-mono text-[11px] text-brand-600">
+                  <p className="truncate font-mono text-[11px] text-sky-200/80">
                     {site.subdomain}.odoo-app.local
                   </p>
                 </div>
               </div>
             </div>
 
-            <nav className="flex items-center gap-6">
+            <nav className="flex items-center gap-1 rounded-2xl bg-white/10 p-1 backdrop-blur-sm">
               <a
                 href={`/pos${window.location.search}`}
                 onClick={(e) => {
@@ -81,7 +82,7 @@ export default function PosWorkspace({
                 }}
                 className={tabClass(path === "/pos")}
               >
-                <ShoppingCart size={16} />
+                <ShoppingCart size={15} />
                 ขายหน้าร้าน
               </a>
               <a
@@ -92,10 +93,16 @@ export default function PosWorkspace({
                 }}
                 className={tabClass(path === "/inventory")}
               >
-                <Package size={16} />
+                <Package size={15} />
                 คลังสินค้า
                 {lowStockCount > 0 && (
-                  <span className="rounded-full bg-amber-100 px-1.5 py-0.5 text-[11px] font-bold text-amber-700">
+                  <span
+                    className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
+                      path === "/inventory"
+                        ? "bg-amber-100 text-amber-700"
+                        : "bg-amber-400 text-navy-900"
+                    }`}
+                  >
                     {lowStockCount}
                   </span>
                 )}
@@ -108,11 +115,12 @@ export default function PosWorkspace({
                 }}
                 className={tabClass(path === "/sales")}
               >
-                <BarChart3 size={16} />
+                <BarChart3 size={15} />
                 ยอดขาย
               </a>
             </nav>
           </div>
+          <div className="h-0.5 w-full bg-gradient-to-r from-transparent via-brand-400/60 to-transparent" />
         </header>
 
         {/* Toast */}
